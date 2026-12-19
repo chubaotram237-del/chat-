@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đọc Hiểu Thực Chất - Rèn luyện kỹ năng đọc hiểu trong kỷ nguyên AI</title>
+  <style>
+    :root {
+      --bg: #f4f8fc;
+      --surface: #ffffff;
+      --surface-soft: #eef5fc;
+      --primary: #1d6fd6;
+      --primary-dark: #1454a6;
+      --text: #0f2942;
+      --muted: #526b82;
+      --border: #d7e5f2;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --shadow: 0 8px 24px rgba(15, 41, 66, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f4c9c 0%, #1d6fd6 100%);
+      color: #fff;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 16px rgba(15, 41, 66, 0.14);
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .nav-btn {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .nav-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      border-color: #fff;
+    }
+
+    main {
+      padding: 24px 16px 48px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero h2 {
+      margin: 0 0 10px;
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+    }
+
+    .btn-soft:hover {
+      background: #dcebfa;
+    }
+
+    .btn-danger {
+      background: var(--err-bg);
+      color: var(--err);
+      border: 1px solid #fecaca;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+
+    .timer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .timer-clock {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fcfdff;
+    }
+
+    .q-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--surface-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 8px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .opt:hover {
+      border-color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .opt input {
+      margin-top: 4px;
+    }
+
+    .passage {
+      background: var(--surface-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 12px 0 16px;
+    }
+
+    .sent {
+      display: inline;
+      padding: 2px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .sent:hover {
+      background: rgba(29, 111, 214, 0.14);
+    }
+
+    .sent.selected {
+      background: #fef08a;
+      text-decoration: underline;
+      text-decoration-thickness: 2.5px;
+      text-decoration-color: #ca8a04;
+    }
+
+    .sent.correct-ev {
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+    }
+
+    .sent.wrong-ev {
+      background: var(--err-bg);
+      color: var(--err);
+      text-decoration: line-through;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .feedback.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #86efac;
+    }
+
+    .feedback.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: #fcd34d;
+    }
+
+    .prog-row {
+      margin-top: 12px;
+    }
+
+    .prog-track {
+      height: 10px;
+      background: #e2ecf6;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .tabs-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .note {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div>
+          <h1>Đọc Hiểu Thực Chất</h1>
+          <p>Rèn luyện kỹ năng đọc hiểu chủ động trong kỷ nguyên AI — Miễn phí cho cộng đồng</p>
+        </div>
+      </div>
+      <nav aria-label="Điều hướng chính">
+        <button class="nav-btn active" data-tab="home">Trang chủ</button>
+        <button class="nav-btn" data-tab="diag">Test chẩn đoán 5 phút</button>
+        <button class="nav-btn" data-tab="micro">Luyện đọc vi mô</button>
+        <button class="nav-btn" data-tab="evidence">Tự kiểm chứng</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    
+    <section id="tab-home" class="section active">
+      <div class="card hero">
+        <div>
+          <h2>Đọc sâu hơn bản tóm tắt AI</h2>
+          <p>
+            Khi AI có thể tóm tắt mọi văn bản trong vài giây, người học dễ mất dần khả năng nắm ý chính,
+            suy luận ẩn ý và đối chiếu bằng chứng. Ứng dụng giúp bạn tự đo năng lực, luyện đọc ngắn mỗi ngày
+            và lưu tiến độ trực tiếp trên trình duyệt.
+          </p>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="switchTab('diag')">Bắt đầu Test 5 phút</button>
+            <button class="btn btn-soft" onclick="switchTab('micro')">Luyện đọc vi mô</button>
+            <button class="btn btn-soft" onclick="switchTab('evidence')">Gạch chân bằng chứng</button>
+          </div>
+        </div>
+        <div class="card" style="margin:0; background: var(--surface-soft);">
+          <strong>Quy trình thực nghiệm gợi ý</strong>
+          <ol style="margin: 8px 0 0; padding-left: 18px; font-size: 0.93rem;">
+            <li>Làm bài Test chẩn đoán đầu vào (5 phút).</li>
+            <li>Luyện 1–2 bài đọc vi mô mỗi ngày.</li>
+            <li>Dùng chế độ Tự kiểm chứng để rèn trích dẫn căn cứ.</li>
+            <li>Làm lại bài test sau 2–3 tuần để so sánh kết quả.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h3 style="margin:0;">Tiến độ của bạn (lưu tự động)</h3>
+          <button class="btn btn-danger" onclick="resetProgress()">Xóa dữ liệu lưu</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="stat-label">Điểm Test chẩn đoán gần nhất</div>
+            <div class="stat-val" id="stat-diag">--</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Bài đọc vi mô đã hoàn thành</div>
+            <div class="stat-val" id="stat-micro">0 / 3</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Số câu bằng chứng đúng</div>
+            <div class="stat-val" id="stat-evidence">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Lượt hoạt động ghi nhận</div>
+            <div class="stat-val" id="stat-sessions">0</div>
+          </div>
+        </div>
+        <p class="note" style="margin-top:12px;">
+          Lưu ý: Dữ liệu được lưu cục bộ (<code>localStorage</code>) trên thiết bị này. Nếu dùng để khảo sát lớp/trường, hãy ghi nhận kết quả tổng hợp thêm vào bảng chung.
+        </p>
+      </div>
+    </section>
+
+    
+    <section id="tab-diag" class="section">
+      <div class="card">
+        <div class="timer-bar">
+          <div>
+            <strong>Bài Test chẩn đoán 5 phút</strong>
+            <div class="note">Phân loại 3 nhóm kỹ năng: Ý chính, Suy luận ẩn ý, Sự thật &amp; Quan điểm.</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="timer-clock" id="timer-display">05:00</span>
+            <button class="btn btn-soft" id="timer-toggle" onclick="toggleTimer()">Tạm dừng</button>
+            <button class="btn btn-soft" onclick="resetDiag()">Làm lại</button>
+          </div>
+        </div>
+
+        <div id="diag-questions"></div>
+
+        <div class="actions">
+          <button class="btn btn-primary" onclick="submitDiag()">Nộp bài &amp; phân tích</button>
+        </div>
+        <div id="diag-result"></div>
+      </div>
+    </section>
+
+    
+    <section id="tab-micro" class="section">
+      <div class="card">
+        <h2 style="margin-top:0;">Luyện đọc vi mô (150–250 chữ)</h2>
+        <p class="note">Chọn một chủ đề ngắn, đọc kỹ toàn bộ đoạn văn trước khi trả lời câu hỏi.</p>
+        <div class="tabs-inline" id="micro-tabs"></div>
+        <div id="micro-content"></div>
+      </div>
+    </section>
+
+    
+    <section id="tab-evidence" class="section">
+      <div class="card">
+        <h2 style="margin-top:0;">Chế độ Tự kiểm chứng — Gạch chân bằng chứng</h2>
+        <p class="note">
+          Bấm trực tiếp vào câu trong đoạn văn để chọn câu làm căn cứ cho nhận định bên dưới, sau đó bấm <strong>Kiểm tra bằng chứng</strong>.
+        </p>
+        <div class="tabs-inline" id="ev-tabs"></div>
+        <div id="ev-content"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "doc_hieu_thuc_chat_v1";
+
+    const defaultState = {
+      diagScore: null,
+      diagMax: 5,
+      microCompleted: [],
+      evidenceCorrectCount: 0,
+      sessions: 0
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          microCompleted: Array.isArray(parsed.microCompleted) ? parsed.microCompleted : [],
+          evidenceCorrectCount: Number(parsed.evidenceCorrectCount) || 0,
+          sessions: Number(parsed.sessions) || 0
+        };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadProgress();
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Bỏ qua nếu trình duyệt chặn storage
+      }
+    }
+
+    function recordSession() {
+      state.sessions = (Number(state.sessions) || 0) + 1;
+      saveProgress();
+      renderHomeStats();
+    }
+
+    function renderHomeStats() {
+      const diagEl = document.getElementById("stat-diag");
+      const microEl = document.getElementById("stat-micro");
+      const evEl = document.getElementById("stat-evidence");
+      const sessEl = document.getElementById("stat-sessions");
+
+      diagEl.textContent = state.diagScore !== null ? `${state.diagScore} / ${state.diagMax}` : "--";
+      microEl.textContent = `${state.microCompleted.length} / ${microArticles.length}`;
+      evEl.textContent = String(state.evidenceCorrectCount || 0);
+      sessEl.textContent = String(state.sessions || 0);
+    }
+
+    function resetProgress() {
+      state = { ...defaultState };
+      saveProgress();
+      renderHomeStats();
+      document.getElementById("diag-result").innerHTML = "";
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".section").forEach((sec) => {
+        sec.classList.toggle("active", sec.id === `tab-${tabName}`);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // --- TEST CHẨN ĐOÁN 5 PHÚT ---
+    const diagQuestions = [
+      {
+        id: "q1",
+        skill: "Ý chính",
+        text: "Đoạn văn nêu rằng nhiều học sinh có thể giải bài tập mẫu nhưng lúng túng khi đề bài đổi ngữ cảnh. Thông điệp cốt lõi là gì?",
+        options: [
+          "Học sinh cần làm thêm nhiều bài tập mẫu hơn nữa.",
+          "Khả năng vận dụng và đọc hiểu ngữ cảnh quan trọng hơn học thuộc khuôn mẫu.",
+          "Đề thi đổi ngữ cảnh là không phù hợp với học sinh."
+        ],
+        answer: 1,
+        explain: "Ý chính nhấn mạnh sự chênh lệch giữa làm bài mẫu và hiểu ngữ cảnh mới."
+      },
+      {
+        id: "q2",
+        skill: "Suy luận ẩn ý",
+        text: "Một báo cáo ghi: 'Tỷ lệ hoàn thành bài đọc tăng sau khi tắt thông báo, dù thời lượng học không đổi.' Điều nào hợp lý nhất?",
+        options: [
+          "Độ dài buổi học quyết định 100% kết quả.",
+          "Sự gián đoạn làm giảm hiệu quả xử lý thông tin.",
+          "Học sinh không cần đọc lại văn bản."
+        ],
+        answer: 1,
+        explain: "Thời lượng không đổi nhưng kết quả tăng cho thấy yếu tố nhiễu/gián đoạn đã được giảm."
+      },
+      {
+        id: "q3",
+        skill: "Sự thật & Quan điểm",
+        text: "Câu nào dưới đây mang tính quan điểm/nhận định chủ quan hơn cả?",
+        options: [
+          "Văn bản dài 220 từ có 4 đoạn.",
+          "Bài kiểm tra gồm 5 câu trắc nghiệm.",
+          "Đọc sách giấy giúp tập trung sâu hơn mọi thiết bị số."
+        ],
+        answer: 2,
+        explain: "'Giúp tập trung sâu hơn mọi thiết bị số' là nhận định mang tính khái quát chủ quan, chưa có chứng cứ tuyệt đối."
+      },
+      {
+        id: "q4",
+        skill: "Ý chính",
+        text: "Khi tóm tắt một bài xã luận, sai lầm phổ biến nhất khi dùng AI là gì?",
+        options: [
+          "Chấp nhận bản tóm tắt mà không đối chiếu lại luận điểm gốc.",
+          "Đọc kỹ từng đoạn trước khi so sánh.",
+          "Ghi chú từ khóa quan trọng."
+        ],
+        answer: 0,
+        explain: "Bỏ qua đối chiếu với văn bản gốc dễ dẫn đến hiểu sai hoặc lệch trọng tâm."
+      },
+      {
+        id: "q5",
+        skill: "Suy luận ẩn ý",
+        text: "Nếu một lập luận trích dẫn số liệu khảo sát nhưng không nêu cỡ mẫu, bạn nên phản ứng thế nào?",
+        options: [
+          "Tin ngay vì có con số cụ thể.",
+          "Đặt câu hỏi về phạm vi và tính đại diện của mẫu trước khi kết luận.",
+          "Bác bỏ toàn bộ bài viết."
+        ],
+        answer: 1,
+        explain: "Tư duy phản biện đòi hỏi kiểm tra độ đại diện của số liệu thay vì tin mù quáng hoặc cực đoan."
+      }
+    ];
+
+    let timerSeconds = 300;
+    let timerPaused = false;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById("timer-display").textContent = formatTime(timerSeconds);
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!timerPaused && timerSeconds > 0) {
+          timerSeconds -= 1;
+          updateTimerDisplay();
+          if (timerSeconds === 0) {
+            clearInterval(timerInterval);
+            submitDiag();
+          }
+        }
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      timerPaused = !timerPaused;
+      document.getElementById("timer-toggle").textContent = timerPaused ? "Tiếp tục" : "Tạm dừng";
+    }
+
+    function renderDiag() {
+      const container = document.getElementById("diag-questions");
+      container.innerHTML = diagQuestions
+        .map(
+          (q, idx) => `
+          <div class="q-item">
+            <span class="q-tag">${q.skill}</span>
+            <div><strong>Câu ${idx + 1}:</strong> ${q.text}</div>
+            ${q.options
+              .map(
+                (opt, oIdx) => `
+                <label class="opt">
+                  <input type="radio" name="${q.id}" value="${oIdx}" />
+                  <span>${opt}</span>
+                </label>
+              `
+              )
+              .join("")}
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function resetDiag() {
+      timerSeconds = 300;
+      timerPaused = false;
+      document.getElementById("timer-toggle").textContent = "Tạm dừng";
+      updateTimerDisplay();
+      renderDiag();
+      document.getElementById("diag-result").innerHTML = "";
+      startTimer();
+    }
+
+    function submitDiag() {
+      let score = 0;
+      const skillTotals = { "Ý chính": 0, "Suy luận ẩn ý": 0, "Sự thật & Quan điểm": 0 };
+      const skillCorrect = { "Ý chính": 0, "Suy luận ẩn ý": 0, "Sự thật & Quan điểm": 0 };
+      const details = [];
+
+      diagQuestions.forEach((q, idx) => {
+        skillTotals[q.skill] += 1;
+        const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+        const val = checked ? Number(checked.value) : -1;
+        const isOk = val === q.answer;
+        if (isOk) {
+          score += 1;
+          skillCorrect[q.skill] += 1;
+        }
+        details.push(`<li><strong>Câu ${idx + 1}:</strong> ${isOk ? "Đúng" : "Chưa đúng"} — ${q.explain}</li>`);
+      });
+
+      state.diagScore = score;
+      state.diagMax = diagQuestions.length;
+      recordSession();
+
+      const bars = Object.keys(skillTotals)
+        .map((k) => {
+          const pct = Math.round((skillCorrect[k] / skillTotals[k]) * 100);
+          return `
+            <div class="prog-row">
+              <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                <span>${k}</span>
+                <strong>${skillCorrect[k]}/${skillTotals[k]} (${pct}%)</strong>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.getElementById("diag-result").innerHTML = `
+        <div class="feedback ${score >= 4 ? "ok" : "warn"}">
+          <strong>Kết quả: ${score} / ${diagQuestions.length} câu đúng</strong>
+          ${bars}
+          <ul style="margin:12px 0 0; padding-left:18px; font-size:0.92rem;">${details.join("")}</ul>
+        </div>
+      `;
+    }
+
+    // --- LUYỆN ĐỌC VI MÔ ---
+    const microArticles = [
+      {
+        id: "m1",
+        title: "Bài 1: AI và độ trễ tư duy",
+        text: "Nhiều học sinh mở công cụ AI ngay khi gặp một đoạn văn dài để xin bản tóm tắt 3 dòng. Cách làm này tiết kiệm thời gian trước mắt nhưng có thể khiến người đọc bỏ qua các điều kiện ràng buộc, ngoại lệ và sắc thái lập luận. Khi bước vào phòng thi hoặc đọc tài liệu chuyên môn, chỉ một chữ 'trừ khi' bị lướt qua cũng làm đảo ngược kết luận.",
+        question: "Điều gì dễ xảy ra nếu người học chỉ dựa vào bản tóm tắt ngắn từ AI?",
+        options: [
+          "Tăng tốc độ ghi nhớ mọi công thức toán học.",
+          "Bỏ lỡ điều kiện ràng buộc hoặc ngoại lệ làm sai lệch kết luận.",
+          "Không còn cần đọc đề bài trong các kỳ thi."
+        ],
+        answer: 1,
+        explain: "Đoạn văn chỉ ra rằng bản tóm tắt dễ làm lướt qua điều kiện, ngoại lệ và sắc thái lập luận."
+      },
+      {
+        id: "m2",
+        title: "Bài 2: Giấc ngủ và trí nhớ",
+        text: "Não bộ không chỉ lưu giữ thông tin khi bạn đang ngồi vào bàn học. Trong các giai đoạn ngủ sâu và ngủ REM, hệ thần kinh sắp xếp lại các liên kết vừa hình thành trong ngày. Thức khuya liên tục để nhồi nhét có thể tạo cảm giác chăm chỉ, nhưng thường làm giảm khả năng truy xuất thông tin vào sáng hôm sau.",
+        question: "Luận điểm nào phản ánh đúng nội dung bài đọc?",
+        options: [
+          "Ngủ đủ giấc giúp củng cố việc xử lý và truy xuất thông tin.",
+          "Thức khuya luôn giúp điểm kiểm tra cao hơn.",
+          "Não bộ ngừng hoạt động hoàn toàn khi ngủ."
+        ],
+        answer: 0,
+        explain: "Bài đọc nhấn mạnh vai trò sắp xếp liên kết của giấc ngủ và tác hại của việc thức khuya nhồi nhét."
+      },
+      {
+        id: "m3",
+        title: "Bài 3: Đọc số liệu có trách nhiệm",
+        text: "Một biểu đồ cột có thể trông rất ấn tượng nếu trục tung không bắt đầu từ 0. Sự chênh lệch nhỏ giữa hai nhóm đôi khi bị phóng đại thành 'bước nhảy vọt'. Người đọc thực chất luôn kiểm tra thang đo, đơn vị và bối cảnh trước khi chia sẻ lại thông tin.",
+        question: "Khi gặp biểu đồ có trục tung bị cắt ngắn, người đọc nên làm gì?",
+        options: [
+          "Chia sẻ ngay vì hình ảnh trực quan.",
+          "Kiểm tra thang đo, đơn vị và bối cảnh để tránh hiểu sai mức chênh lệch.",
+          "Quy đổi mọi số liệu thành phần trăm ngẫu nhiên."
+        ],
+        answer: 1,
+        explain: "Bài đọc khuyên kiểm tra thang đo, đơn vị và bối cảnh trước khi kết luận hoặc chia sẻ."
+      }
+    ];
+
+    let activeMicroId = microArticles[0].id;
+
+    function renderMicroTabs() {
+      const wrap = document.getElementById("micro-tabs");
+      wrap.innerHTML = microArticles
+        .map((a) => {
+          const done = state.microCompleted.includes(a.id) ? " ✓" : "";
+          const active = a.id === activeMicroId ? "active" : "";
+          return `<button class="pill ${active}" onclick="selectMicro('${a.id}')">${a.title}${done}</button>`;
+        })
+        .join("");
+    }
+
+    function selectMicro(id) {
+      activeMicroId = id;
+      renderMicroTabs();
+      renderMicroContent();
+    }
+
+    function renderMicroContent() {
+      const art = microArticles.find((a) => a.id === activeMicroId);
+      const wrap = document.getElementById("micro-content");
+      wrap.innerHTML = `
+        <div class="passage">${art.text}</div>
+        <div class="q-item">
+          <div><strong>Câu hỏi:</strong> ${art.question}</div>
+          ${art.options
+            .map(
+              (opt, idx) => `
+              <label class="opt">
+                <input type="radio" name="micro-opt" value="${idx}" />
+                <span>${opt}</span>
+              </label>
+            `
+            )
+            .join("")}
+          <div class="actions">
+            <button class="btn btn-primary" onclick="checkMicro('${art.id}')">Kiểm tra đáp án</button>
+          </div>
+          <div id="micro-feedback"></div>
+        </div>
+      `;
+    }
+
+    function checkMicro(id) {
+      const art = microArticles.find((a) => a.id === id);
